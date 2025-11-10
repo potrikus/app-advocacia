@@ -1,0 +1,46 @@
+{% extends 'financeiro/base_financeiro.html' %}
+
+{% block financeiro_content %}
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">💰 Lançamentos Financeiros</h1>
+        <a href="{% url 'financeiro:novo_lancamento' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Novo Lançamento
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h6 class="card-title">Filtros</h6>
+            <!-- Seus filtros aqui -->
+        </div>
+    </div>
+
+    <!-- Tabela de lançamentos -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Todos os Lançamentos</h5>
+        </div>
+        <div class="card-body">
+            <!-- Tabela de lançamentos -->
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Tipo</th>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dados dos lançamentos -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

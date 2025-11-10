@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Financeiro - S&T Soares & Tricheis ADVOGADOS{% endblock %}
+
+{% block content %}
+<div class="financeiro-container">
+    <!-- Usa a navbar padrão do base.html -->
+
+    <!-- Conteúdo do Financeiro -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar do Financeiro -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h6 class="mb-0">📊 FINANCEIRO</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <a href="{% url 'financeiro:dashboard' %}"
+                               class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                                📈 Dashboard
+                            </a>
+                            <a href="{% url 'financeiro:lista_lancamentos' %}"
+                               class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'lista_lancamentos' or request.resolver_match.url_name == 'novo_lancamento' or request.resolver_match.url_name == 'editar_lancamento' %}active{% endif %}">
+                                💰 Lançamentos
+                            </a>
+                            <a href="{% url 'financeiro:lista_bancos' %}"
+                               class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'lista_bancos' or request.resolver_match.url_name == 'detalhe_banco' %}active{% endif %}">
+                                🏦 Bancos
+                            </a>
+                            <a href="{% url 'financeiro:relatorios' %}"
+                               class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'relatorios' or request.resolver_match.url_name == 'relatorio_mensal' %}active{% endif %}">
+                                📋 Relatórios
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ações Rápidas -->
+                <div class="card mt-3">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">⚡ Ações Rápidas</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <a href="{% url 'financeiro:novo_lancamento' %}" class="list-group-item list-group-item-action text-success">
+                                ➕ Novo Lançamento
+                            </a>
+                            <a href="/admin/financeiro/" class="list-group-item list-group-item-action">
+                                ⚙️ Admin Financeiro
+                            </a>
+                            <a href="{% url 'home' %}" class="list-group-item list-group-item-action">
+                                🏠 Voltar para Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área Principal de Conteúdo -->
+            <div class="col-md-9 col-lg-10">
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                        <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block financeiro_content %}
+                <!-- Aqui vai o conteúdo específico de cada página do financeiro -->
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos específicos do Financeiro */
+.financeiro-container {
+    min-height: calc(100vh - 76px);
+    background: #f8f9fa;
+}
+
+/* Sidebar estilizada */
+.list-group-item {
+    border: none;
+    padding: 12px 15px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.list-group-item:hover {
+    background-color: #e9ecef;
+    transform: translateX(5px);
+}
+
+.list-group-item.active {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    border: none;
+    font-weight: 600;
+}
+
+.list-group-item.text-success:hover {
+    background-color: #d4edda;
+    color: #198754 !important;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: 600;
+}
+
+/* Tabelas */
+.table {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table th {
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+}
+
+/* Botões */
+.btn {
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Animações */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+}
+</style>
+
+<script>
+// Destacar item ativo do menu
+document.addEventListener('DOMContentLoaded', function() {
+    // A classe active já é aplicada via template, este JS é extra
+    const currentPath = window.location.pathname;
+    console.log('Página atual:', currentPath);
+});
+</script>
+{% endblock %}

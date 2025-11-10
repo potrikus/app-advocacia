@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Clientes - S&T Soares & Tricheis ADVOGADOS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-dark mb-2">
+                        <i class="bi bi-people me-3"></i>Clientes
+                    </h1>
+                    <p class="text-muted">Gestão completa da base de clientes</p>
+                </div>
+                <a href="{% url 'clientes:criar_cliente' %}" class="btn btn-dark btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i> Novo Cliente
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cards de Estatísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-people display-6 text-primary mb-3"></i>
+                    <h3 class="text-dark">{{ clientes|length }}</h3>
+                    <p class="text-muted mb-0">Total de Clientes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-folder display-6 text-success mb-3"></i>
+                    <h3 class="text-dark">0</h3>
+                    <p class="text-muted mb-0">Processos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-clock display-6 text-warning mb-3"></i>
+                    <h3 class="text-dark">0</h3>
+                    <p class="text-muted mb-0">Em Andamento</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-check-circle display-6 text-info mb-3"></i>
+                    <h3 class="text-dark">0</h3>
+                    <p class="text-muted mb-0">Finalizados</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela de Clientes -->
+    <div class="card border-0 shadow-lg">
+        <div class="card-body p-0">
+            {% if clientes %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Contato</th>
+                            <th>Localização</th>
+                            <th>Documento</th>
+                            <th>Cadastro</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cliente in clientes %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-dark rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-person text-white"></i>
+                                    </div>
+                                    <div>
+                                        <strong class="d-block">{{ cliente.nome }}</strong>
+                                        <small class="text-muted">{{ cliente.email|default:"Sem e-mail" }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if cliente.telefone %}
+                                    <i class="bi bi-telephone text-primary me-1"></i>
+                                    {{ cliente.telefone }}
+                                {% else %}
+                                    <span class="text-muted">Não informado</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if cliente.cidade %}
+                                    <i class="bi bi-geo-alt text-primary me-1"></i>
+                                    {{ cliente.cidade }}{% if cliente.estado %}/{{ cliente.estado }}{% endif %}
+                                {% else %}
+                                    <span class="text-muted">Não informado</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark">{{ cliente.cpf_cnpj|default:"Não informado" }}</span>
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ cliente.data_cadastro|date:"d/m/Y" }}</small>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a href="{% url 'clientes:detalhes_cliente' cliente.pk %}" class="btn btn-sm btn-outline-primary" title="Detalhes">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'clientes:editar_cliente' cliente.pk %}" class="btn btn-sm btn-outline-warning" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'clientes:excluir_cliente' cliente.pk %}" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-people display-1 text-muted mb-3"></i>
+                <h3 class="text-muted">Nenhum cliente cadastrado</h3>
+                <p class="text-muted mb-4">Comece cadastrando o primeiro cliente</p>
+                <a href="{% url 'clientes:criar_cliente' %}" class="btn btn-dark btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i>Cadastrar Primeiro Cliente
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer da Página -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center text-muted">
+                <small>Total de clientes: <strong class="text-dark">{{ clientes|length }}</strong></small>
+                <small>Última atualização: {% now "d/m/Y H:i" %}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 10px;
+    transition: transform 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    padding: 1rem;
+}
+
+.table td {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.btn-dark {
+    background: #000;
+    border: none;
+    padding: 12px 24px;
+    font-weight: 600;
+}
+
+.btn-dark:hover {
+    background: #333;
+    transform: translateY(-2px);
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+}
+</style>
+{% endblock %}

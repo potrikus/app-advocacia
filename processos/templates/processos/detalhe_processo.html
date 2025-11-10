@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Processo {{ processo.numero_processo }} - S&T Advogados{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Cabeçalho -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="bi bi-folder me-2"></i>Processo {{ processo.numero_processo }}</h1>
+            <p class="text-muted mb-0">Cliente: {{ processo.cliente.nome }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'processos:editar_processo' processo.pk %}" class="btn btn-outline-secondary">
+                <i class="bi bi-pencil me-1"></i> Editar
+            </a>
+            <a href="{% url 'processos:lista_processos' %}" class="btn btn-dark">
+                <i class="bi bi-arrow-left me-1"></i> Voltar
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Informações Principais -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informações do Processo</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Número do Processo:</strong><br>
+                            {{ processo.numero_processo }}</p>
+
+                            <p><strong>Cliente:</strong><br>
+                            {{ processo.cliente.nome }}</p>
+
+                            <p><strong>Tipo da Ação:</strong><br>
+                            {{ processo.tipo_acao }}</p>
+
+                            <p><strong>Status:</strong><br>
+                            <span class="badge
+                                {% if processo.status == 'Em andamento' %}bg-warning
+                                {% elif processo.status == 'Concluído' %}bg-success
+                                {% elif processo.status == 'Arquivado' %}bg-secondary
+                                {% else %}bg-info{% endif %}">
+                                {{ processo.status }}
+                            </span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Data de Abertura:</strong><br>
+                            {{ processo.data_abertura|date:"d/m/Y" }}</p>
+
+                            {% if processo.data_encerramento %}
+                            <p><strong>Data de Encerramento:</strong><br>
+                            {{ processo.data_encerramento|date:"d/m/Y" }}</p>
+                            {% endif %}
+
+                            <p><strong>Comarca:</strong><br>
+                            {{ processo.comarca|default:"-" }}</p>
+
+                            <p><strong>Vara:</strong><br>
+                            {{ processo.vara|default:"-" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Descrição -->
+            {% if processo.descricao %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-file-text me-2"></i>Descrição</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ processo.descricao|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Observações -->
+            {% if processo.observacoes %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-chat-left-text me-2"></i>Observações</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ processo.observacoes|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar - Informações do Cliente -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person me-2"></i>Informações do Cliente</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Nome:</strong><br>
+                    {{ processo.cliente.nome }}</p>
+
+                    {% if processo.cliente.cpf_cnpj %}
+                    <p><strong>CPF/CNPJ:</strong><br>
+                    {{ processo.cliente.cpf_cnpj }}</p>
+                    {% endif %}
+
+                    {% if processo.cliente.telefone %}
+                    <p><strong>Telefone:</strong><br>
+                    {{ processo.cliente.telefone }}</p>
+                    {% endif %}
+
+                    {% if processo.cliente.email %}
+                    <p><strong>Email:</strong><br>
+                    {{ processo.cliente.email }}</p>
+                    {% endif %}
+
+                    {% if processo.cliente.endereco %}
+                    <p><strong>Endereço:</strong><br>
+                    {{ processo.cliente.endereco }}<br>
+                    {{ processo.cliente.cidade }}-{{ processo.cliente.estado }}<br>
+                    CEP: {{ processo.cliente.cep }}</p>
+                    {% endif %}
+
+                    <div class="mt-3">
+                        <a href="{% url 'clientes:detalhe_cliente' processo.cliente.pk %}" class="btn btn-outline-dark btn-sm w-100">
+                            <i class="bi bi-person me-1"></i> Ver Perfil Completo
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ações Rápidas -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Ações</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'processos:editar_processo' processo.pk %}" class="btn btn-outline-primary">
+                            <i class="bi bi-pencil me-1"></i> Editar Processo
+                        </a>
+                        <a href="{% url 'processos:excluir_processo' processo.pk %}" class="btn btn-outline-danger">
+                            <i class="bi bi-trash me-1"></i> Excluir Processo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

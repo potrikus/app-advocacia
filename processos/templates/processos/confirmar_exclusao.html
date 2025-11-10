@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirmar Exclusão - S&T Advogados{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar Exclusão</h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-trash display-1 text-danger"></i>
+                    </div>
+
+                    <h5 class="text-danger mb-3">Tem certeza que deseja excluir este processo?</h5>
+
+                    <div class="card mb-4">
+                        <div class="card-body text-start">
+                            <p><strong>Número:</strong> {{ processo.numero_processo }}</p>
+                            <p><strong>Cliente:</strong> {{ processo.cliente.nome }}</p>
+                            <p><strong>Tipo da Ação:</strong> {{ processo.tipo_acao }}</p>
+                            <p><strong>Status:</strong>
+                                <span class="badge
+                                    {% if processo.status == 'Em andamento' %}bg-warning
+                                    {% elif processo.status == 'Concluído' %}bg-success
+                                    {% elif processo.status == 'Arquivado' %}bg-secondary
+                                    {% else %}bg-info{% endif %}">
+                                    {{ processo.status }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Atenção:</strong> Esta ação não pode ser desfeita. Todos os dados deste processo serão permanentemente excluídos.
+                    </div>
+
+                    <form method="post" class="d-flex gap-2 justify-content-center">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i> Sim, Excluir
+                        </button>
+                        <a href="{% url 'processos:detalhe_processo' processo.pk %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i> Cancelar
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

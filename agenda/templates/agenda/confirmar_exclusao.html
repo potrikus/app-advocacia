@@ -1,0 +1,46 @@
+{% extends 'agenda/base.html' %}
+
+{% block title %}Confirmar Exclusão - Agenda{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="card-title mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Confirmar Exclusão
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-trash-alt fa-4x text-danger mb-3"></i>
+                <h5>Tem certeza que deseja excluir este compromisso?</h5>
+
+                <div class="card mt-3">
+                    <div class="card-body text-start">
+                        <strong>Descrição:</strong> {{ object.descricao }}<br>
+                        <strong>Data/Hora:</strong> {{ object.data_hora|date:"d/m/Y H:i" }}<br>
+                        {% if object.cliente %}
+                            <strong>Cliente:</strong> {{ object.cliente }}<br>
+                        {% endif %}
+                        {% if object.local %}
+                            <strong>Local:</strong> {{ object.local }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'agenda:lista' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Confirmar Exclusão
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

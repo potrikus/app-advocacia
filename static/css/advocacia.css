@@ -1,0 +1,427 @@
+/* ===== VARIÁVEIS CSS ===== */
+:root {
+    --primary-color: #000000;
+    --secondary-color: #8B4513;
+    --accent-color: #D4AF37;
+    --text-light: #FFFFFF;
+    --text-dark: #333333;
+    --bg-light: #F8F9FA;
+    --border-color: #DEE2E6;
+    --success-color: #28A745;
+    --warning-color: #FFC107;
+    --danger-color: #DC3545;
+    --info-color: #17A2B8;
+}
+
+/* ===== ESTILOS GERAIS ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    color: var(--text-dark);
+    background-color: var(--bg-light);
+    padding-top: 80px; /* Compensa a navbar fixa */
+}
+
+/* ===== NAVBAR CORRIGIDA ===== */
+.custom-navbar {
+    background-color: var(--primary-color) !important;
+    border-bottom: 3px solid var(--accent-color) !important;
+    padding: 0.8rem 0 !important;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.4) !important;
+    min-height: 80px;
+    z-index: 1030;
+}
+
+.custom-navbar .navbar-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-light) !important;
+    transition: all 0.3s ease;
+}
+
+.custom-navbar .navbar-brand:hover {
+    transform: scale(1.05);
+}
+
+.text-gold {
+    color: var(--accent-color) !important;
+}
+
+.custom-navbar .navbar-nav .nav-link {
+    color: var(--text-light) !important;
+    font-weight: 500;
+    padding: 0.6rem 1rem !important;
+    margin: 0 0.3rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.custom-navbar .navbar-nav .nav-link:hover {
+    background-color: rgba(212, 175, 55, 0.1) !important;
+    color: var(--accent-color) !important;
+    transform: translateY(-2px);
+}
+
+.custom-navbar .navbar-nav .nav-link.active {
+    background-color: var(--accent-color) !important;
+    color: var(--primary-color) !important;
+    font-weight: 600;
+}
+
+.custom-navbar .navbar-nav .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 6px;
+    background-color: var(--accent-color);
+    border-radius: 50%;
+}
+
+.custom-navbar .navbar-toggler {
+    border: 2px solid var(--accent-color) !important;
+    padding: 0.4rem 0.6rem;
+}
+
+.custom-navbar .navbar-toggler:focus {
+    box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25) !important;
+}
+
+.custom-navbar .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.8%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+}
+
+/* Ajuste do conteúdo principal */
+.main-content {
+    min-height: calc(100vh - 80px);
+}
+
+/* ===== HOME CONTAINER ===== */
+.home-container {
+    min-height: calc(100vh - 80px);
+    overflow: hidden;
+}
+
+.hero-section-full {
+    background: linear-gradient(135deg, #1a2a3a 0%, #2c3e50 100%);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: calc(100vh - 80px);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Se quiser usar imagem de fundo, descomente: */
+/*
+.hero-section-full {
+    background: url('/media/fundo.jpg') center/cover no-repeat;
+    min-height: calc(100vh - 80px);
+    position: relative;
+}
+*/
+
+.finance-overlay, .welcome-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+}
+
+.finance-dashboard-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 2.5rem;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+.metric-card {
+    color: white;
+    padding: 1.5rem 1rem;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+.metric-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+    display: block;
+}
+
+.metric-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    font-family: 'Inter', sans-serif;
+}
+
+.metric-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    font-weight: 500;
+}
+
+/* ===== TRANSACTIONS ===== */
+.transactions-list {
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.transactions-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.transactions-list::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+}
+
+.transactions-list::-webkit-scrollbar-thumb {
+    background: var(--accent-color);
+    border-radius: 3px;
+}
+
+.transaction-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    border-left: 4px solid;
+    transition: all 0.3s ease;
+}
+
+.transaction-item:hover {
+    background: rgba(255,255,255,0.15);
+    transform: translateX(5px);
+}
+
+.transaction-item.receita {
+    border-left-color: var(--success-color);
+}
+
+.transaction-item.despesa {
+    border-left-color: var(--danger-color);
+}
+
+.transaction-icon {
+    font-size: 1.3rem;
+    margin-right: 1rem;
+    width: 30px;
+    text-align: center;
+}
+
+.transaction-info {
+    flex: 1;
+}
+
+.transaction-desc {
+    color: white;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+.transaction-meta {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.85rem;
+}
+
+.transaction-amount {
+    font-weight: bold;
+    font-size: 1.1rem;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ===== BOTÕES ===== */
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.btn-light {
+    background: rgba(255,255,255,0.9);
+    color: var(--primary-color);
+}
+
+.btn-light:hover {
+    background: white;
+    color: var(--primary-color);
+}
+
+.btn-outline-light:hover {
+    background: white;
+    color: var(--primary-color);
+}
+
+/* ===== TIPOGRAFIA ===== */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+}
+
+.text-white {
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+/* ===== RESPONSIVIDADE ===== */
+@media (max-width: 992px) {
+    .custom-navbar {
+        padding: 0.6rem 0 !important;
+        min-height: 70px;
+    }
+
+    body {
+        padding-top: 70px;
+    }
+
+    .custom-navbar .navbar-nav .nav-link {
+        padding: 0.5rem 0.75rem !important;
+        margin: 0.2rem 0;
+        text-align: center;
+    }
+
+    .custom-navbar .navbar-nav .nav-link.active::after {
+        bottom: -8px;
+    }
+
+    .hero-section-full,
+    .home-container {
+        min-height: calc(100vh - 70px);
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-section-full {
+        background-attachment: scroll;
+    }
+
+    .finance-dashboard-card {
+        padding: 1.5rem;
+        margin: 1rem;
+    }
+
+    .metric-card {
+        padding: 1.25rem 0.5rem;
+    }
+
+    .metric-value {
+        font-size: 1.3rem;
+    }
+
+    .metric-icon {
+        font-size: 2rem;
+    }
+
+    .btn {
+        padding: 0.6rem 1.25rem;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .custom-navbar {
+        min-height: 60px;
+    }
+
+    body {
+        padding-top: 60px;
+    }
+
+    .custom-navbar .navbar-brand {
+        font-size: 1.5rem;
+    }
+
+    .finance-dashboard-card {
+        padding: 1rem;
+    }
+
+    .metric-card {
+        padding: 1rem 0.25rem;
+    }
+
+    .transaction-item {
+        padding: 0.75rem;
+    }
+
+    .hero-section-full,
+    .home-container {
+        min-height: calc(100vh - 60px);
+    }
+}
+
+/* ===== ANIMAÇÕES ===== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.finance-dashboard-card,
+.welcome-overlay > .container {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* ===== UTILITÁRIOS ===== */
+.rounded-lg {
+    border-radius: 15px;
+}
+
+.shadow-custom {
+    box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+}
+
+.bg-gold {
+    background-color: var(--accent-color);
+}
+
+/* Garantir que o Bootstrap não sobrescreva nossos estilos */
+.navbar-dark .navbar-nav .nav-link {
+    color: var(--text-light) !important;
+}
+
+.navbar-dark .navbar-nav .nav-link.active {
+    color: var(--primary-color) !important;
+}

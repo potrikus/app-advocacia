@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}S&T Soares & Tricheis ADVOGADOS{% endblock %}
+
+{% block content %}
+<div class="home-container">
+    <section class="hero-section-full" style="background: url('{% static 'images/fundo.jpg' %}') center/cover no-repeat;">
+        <!-- Overlay com informações financeiras -->
+        {% if tem_dados_financeiros %}
+        <div class="finance-overlay">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <!-- Cards de Métricas Principais -->
+                        <div class="finance-dashboard-card">
+                            <h2 class="text-white text-center mb-4">📊 Dashboard Financeiro</h2>
+
+                            <div class="row">
+                                <!-- Saldo do Mês -->
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="metric-card {% if saldo_mes > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                        <div class="metric-icon">💰</div>
+                                        <div class="metric-value">R$ {{ saldo_mes|floatformat:2 }}</div>
+                                        <div class="metric-label">Saldo do Mês</div>
+                                    </div>
+                                </div>
+
+                                <!-- Receitas do Mês -->
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="metric-card bg-primary">
+                                        <div class="metric-icon">🟢</div>
+                                        <div class="metric-value">R$ {{ receitas_mes|floatformat:2 }}</div>
+                                        <div class="metric-label">Receitas</div>
+                                    </div>
+                                </div>
+
+                                <!-- Despesas do Mês -->
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="metric-card bg-warning">
+                                        <div class="metric-icon">🔴</div>
+                                        <div class="metric-value">R$ {{ despesas_mes|floatformat:2 }}</div>
+                                        <div class="metric-label">Despesas</div>
+                                    </div>
+                                </div>
+
+                                <!-- Saldo Geral -->
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="metric-card {% if saldo_geral > 0 %}bg-info{% else %}bg-secondary{% endif %}">
+                                        <div class="metric-icon">⚖️</div>
+                                        <div class="metric-value">R$ {{ saldo_geral|floatformat:2 }}</div>
+                                        <div class="metric-label">Saldo Geral</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Últimos Lançamentos -->
+                            <div class="recent-transactions mt-4">
+                                <h5 class="text-white mb-3">📋 Últimos Lançamentos</h5>
+                                <div class="transactions-list">
+                                    {% for lancamento in ultimos_lancamentos %}
+                                    <div class="transaction-item {% if lancamento.tipo == 'Receita' %}receita{% else %}despesa{% endif %}">
+                                        <div class="transaction-icon">
+                                            {% if lancamento.tipo == 'Receita' %}🟢{% else %}🔴{% endif %}
+                                        </div>
+                                        <div class="transaction-info">
+                                            <div class="transaction-desc">
+                                                {{ lancamento.descricao|default:"Sem descrição" }}
+                                                {% if lancamento.categoria_despesa %}
+                                                <small class="text-muted">({{ lancamento.categoria_despesa }})</small>
+                                                {% endif %}
+                                            </div>
+                                            <div class="transaction-meta">
+                                                {{ lancamento.data|date:"d/m/Y" }} •
+                                                {{ lancamento.banco.nome|default:"Sem banco" }}
+                                            </div>
+                                        </div>
+                                        <div class="transaction-amount {% if lancamento.tipo == 'Receita' %}text-success{% else %}text-danger{% endif %}">
+                                            R$ {{ lancamento.valor|floatformat:2 }}
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                    <div class="text-white text-center py-3">
+                                        Nenhum lançamento encontrado.
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Botões de Ação -->
+                            <div class="text-center mt-4">
+                                {% url 'financeiro:dashboard' as financeiro_dashboard_url %}
+                                {% url 'financeiro:novo_lancamento' as financeiro_novo_url %}
+
+                                {% if financeiro_dashboard_url %}
+                                <a href="{{ financeiro_dashboard_url }}" class="btn btn-light btn-lg me-3">
+                                    📊 Dashboard Completo
+                                </a>
+                                {% endif %}
+
+                                {% if financeiro_novo_url %}
+                                <a href="{{ financeiro_novo_url }}" class="btn btn-outline-light btn-lg">
+                                    ➕ Novo Lançamento
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Mensagem quando não há dados financeiros -->
+        <div class="welcome-overlay">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-md-8 text-center">
+                        <h1 class="text-white mb-4">S&T Soares & Tricheis</h1>
+                        <p class="text-white lead mb-4">Sistema de Gestão Jurídica Integrada</p>
+                        <div class="row mt-5">
+                            <div class="col-md-4 mb-3">
+                                {% url 'financeiro:novo_lancamento' as financeiro_novo_url %}
+                                {% if financeiro_novo_url %}
+                                <a href="{{ financeiro_novo_url }}" class="btn btn-primary btn-lg w-100">
+                                    💰 Iniciar Financeiro
+                                </a>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                {% url 'clientes:lista_clientes' as clientes_url %}
+                                {% if clientes_url %}
+                                <a href="{{ clientes_url }}" class="btn btn-success btn-lg w-100">
+                                    👥 Gerenciar Clientes
+                                </a>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <a href="/admin/" class="btn btn-warning btn-lg w-100">
+                                    ⚙️ Administração
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<style>
+/* Garantir que a imagem de fundo funcione corretamente */
+.hero-section-full {
+    background-attachment: fixed;
+}
+
+/* Ajustes para melhor legibilidade sobre a imagem */
+.finance-overlay, .welcome-overlay {
+    background: rgba(0,0,0,0.75);
+}
+
+/* Melhor contraste para texto */
+.text-white {
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+}
+
+.metric-card {
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px);
+}
+</style>
+{% endblock %}

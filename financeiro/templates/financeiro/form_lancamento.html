@@ -1,0 +1,133 @@
+{% extends 'financeiro/base_financeiro.html' %}
+
+{% block financeiro_content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ titulo }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'financeiro:lista_lancamentos' %}" class="btn btn-secondary">
+            ← Voltar para Lançamentos
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <strong>Erro!</strong> Por favor, corrija os erros abaixo.
+                        <ul class="mb-0 mt-2">
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                    <li>{{ field }}: {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.tipo.id_for_label }}" class="form-label">Tipo *</label>
+                                {{ form.tipo }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.banco.id_for_label }}" class="form-label">Banco *</label>
+                                {{ form.banco }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.valor.id_for_label }}" class="form-label">Valor *</label>
+                                {{ form.valor }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.data.id_for_label }}" class="form-label">Data *</label>
+                                {{ form.data }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3" id="categoria-field">
+                        <label for="{{ form.categoria_despesa.id_for_label }}" class="form-label">Categoria da Despesa</label>
+                        {{ form.categoria_despesa }}
+                        <div class="form-text">Obrigatório apenas para despesas. Ex: Água, Luz, Internet, Aluguel, etc.</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.socio.id_for_label }}" class="form-label">Sócio</label>
+                                {{ form.socio }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.cliente.id_for_label }}" class="form-label">Cliente</label>
+                                {{ form.cliente }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.processo.id_for_label }}" class="form-label">Processo</label>
+                        {{ form.processo }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.descricao.id_for_label }}" class="form-label">Descrição</label>
+                        {{ form.descricao }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.observacoes.id_for_label }}" class="form-label">Observações</label>
+                        {{ form.observacoes }}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'financeiro:lista_lancamentos' %}" class="btn btn-secondary me-md-2">
+                            ❌ Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            💾 Salvar Lançamento
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tipoField = document.getElementById('{{ form.tipo.id_for_label }}');
+    const categoriaField = document.getElementById('categoria-field');
+
+    function toggleCategoriaField() {
+        if (tipoField.value === 'Despesa') {
+            categoriaField.style.display = 'block';
+        } else {
+            categoriaField.style.display = 'none';
+        }
+    }
+
+    // Inicializar
+    toggleCategoriaField();
+
+    // Escutar mudanças
+    tipoField.addEventListener('change', toggleCategoriaField);
+});
+</script>
+{% endblock %}

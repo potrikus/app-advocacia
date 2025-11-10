@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Processos - S&T Advogados{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-folder me-2"></i>Processos</h1>
+        <a href="{% url 'processos:criar_processo' %}" class="btn btn-dark">
+            <i class="bi bi-plus-circle me-1"></i> Novo Processo
+        </a>
+    </div>
+
+    {% if processos %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Cliente</th>
+                            <th>Tipo da Ação</th>
+                            <th>Status</th>
+                            <th>Data Abertura</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for processo in processos %}
+                        <tr>
+                            <td>
+                                <strong>{{ processo.numero_processo }}</strong>
+                                {% if processo.vara %}
+                                <br><small class="text-muted">{{ processo.vara }}</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ processo.cliente.nome }}</td>
+                            <td>{{ processo.tipo_acao }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if processo.status == 'Em andamento' %}bg-warning
+                                    {% elif processo.status == 'Concluído' %}bg-success
+                                    {% elif processo.status == 'Arquivado' %}bg-secondary
+                                    {% else %}bg-info{% endif %}">
+                                    {{ processo.status }}
+                                </span>
+                            </td>
+                            <td>{{ processo.data_abertura|date:"d/m/Y" }}</td>
+                            <td>
+                                <a href="{% url 'processos:detalhe_processo' processo.pk %}"
+                                   class="btn btn-sm btn-outline-primary" title="Ver detalhes">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'processos:editar_processo' processo.pk %}"
+                                   class="btn btn-sm btn-outline-secondary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-folder-x display-1 text-muted"></i>
+        <h3 class="text-muted mt-3">Nenhum processo cadastrado</h3>
+        <p class="text-muted">Comece cadastrando seu primeiro processo.</p>
+        <a href="{% url 'processos:criar_processo' %}" class="btn btn-dark">
+            <i class="bi bi-plus-circle me-1"></i> Criar Primeiro Processo
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

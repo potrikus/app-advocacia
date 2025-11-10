@@ -1,0 +1,167 @@
+{% extends 'financeiro/base_financeiro.html' %}
+
+{% block financeiro_content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">📅 Relatório Mensal - {{ mes }}/{{ ano }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'financeiro:relatorios' %}" class="btn btn-secondary">
+            ← Voltar
+        </a>
+        <button onclick="window.print()" class="btn btn-primary ms-2">
+            🖨️ Imprimir
+        </button>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Resumo do Mês</h5>
+    </div>
+    <div class="card-body">
+        <div class="row text-center">
+            <div class="col-md-4">
+                <div class="border rounded p-3 bg-success text-white">
+                    <h4>R$ {{ receitas_mes|floatformat:2 }}</h4>
+                    <p class="mb-0">Total Receitas</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="border rounded p-3 bg-danger text-white">
+                    <h4>R$ {{ despesas_mes|floatformat:2 }}</h4>
+                    <p class="mb-0">Total Despesas</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="border rounded p-3 {% if saldo_mes > 0 %}bg-primary{% else %}bg-warning{% endif %} text-white">
+                    <h4>R$ {{ saldo_mes|floatformat:2 }}</h4>
+                    <p class="mb-0">Saldo do Mês</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header">
+                <h6>🟢 Receitas do Mês</h6>
+            </div>
+            <div class="card-body">
+                {% if receitas %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Valor</th>
+                                <th>Banco</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lancamento in receitas %}
+                            <tr>
+                                <td>{{ lancamento.data|date:"d/m" }}</td>
+                                <td>{{ lancamento.descricao|default:"-" }}</td>
+                                <td class="text-success">R$ {{ lancamento.valor|floatformat:2 }}</td>
+                                <td>{{ lancamento.banco.nome|default:"-" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">Nenhuma receita encontrada.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header">
+                <h6>🔴 Despesas do Mês</h6>
+            </div>
+            <div class="card-body">
+                {% if despesas %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Banco</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lancamento in despesas %}
+                            <tr>
+                                <td>{{ lancamento.data|date:"d/m" }}</td>
+                                <td>{{ lancamento.descricao|default:"-" }}</td>
+                                <td>{{ lancamento.categoria_despesa|default:"-" }}</td>
+                                <td class="text-danger">R$ {{ lancamento.valor|floatformat:2 }}</td>
+                                <td>{{ lancamento.banco.nome|default:"-" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">Nenhuma despesa encontrada.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Análise por Categoria -->
+<div class="card shadow mt-4">
+    <div class="card-header">
+        <h6>📊 Análise por Categoria</h6>
+    </div>
+    <div class="card-body">
+        {% if categorias_analise %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Categoria</th>
+                        <th>Total Gasto</th>
+                        <th>% do Total</th>
+                        <th>Qtde Lançamentos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for categoria in categorias_analise %}
+                    <tr>
+                        <td>{{ categoria.categoria_despesa|default:"Outros" }}</td>
+                        <td class="text-danger">R$ {{ categoria.total|floatformat:2 }}</td>
+                        <td>{{ categoria.percentual }}%</td>
+                        <td>{{ categoria.quantidade }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center">Nenhuma análise de categoria disponível.</p>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn-toolbar, .sidebar {
+        display: none !important;
+    }
+
+    .card {
+        border: 1px solid #000 !important;
+        break-inside: avoid;
+    }
+}
+</style>
+{% endblock %}

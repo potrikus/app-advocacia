@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirmar Exclusão - S&T Soares & Tricheis ADVOGADOS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center fade-in">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-danger text-white py-4">
+                    <h2 class="card-title mb-0 text-center">
+                        <i class="bi bi-exclamation-triangle me-2"></i> Confirmar Exclusão
+                    </h2>
+                </div>
+                <div class="card-body p-5 text-center">
+                    <i class="bi bi-person-x display-1 text-danger mb-4"></i>
+                    <h3 class="text-danger mb-3">Tem certeza que deseja excluir?</h3>
+                    <p class="lead mb-4">
+                        Você está prestes a excluir o cliente
+                        <strong class="text-primary-dark">"{{ cliente.nome }}"</strong>.
+                    </p>
+                    <div class="alert alert-advocacia alert-warning mb-4">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Atenção:</strong> Esta ação não pode ser desfeita.
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex gap-3 justify-content-center">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="bi bi-trash me-2"></i> Sim, Excluir
+                            </button>
+                            <a href="{% url 'clientes:lista_clientes' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle me-2"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

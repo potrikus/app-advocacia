@@ -1,0 +1,135 @@
+{% extends 'financeiro/base_financeiro.html' %}
+
+{% block financeiro_content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">📋 Relatórios Financeiros</h1>
+</div>
+
+<div class="row">
+    <!-- Relatório Mensal -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">📅 Relatório Mensal</h5>
+            </div>
+            <div class="card-body">
+                <p>Relatório detalhado de receitas e despesas por mês.</p>
+                <form method="get" action="{% url 'financeiro:relatorio_mensal' %}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="mes" class="form-label">Mês</label>
+                            <select name="mes" id="mes" class="form-select" required>
+                                <option value="1">Janeiro</option>
+                                <option value="2">Fevereiro</option>
+                                <option value="3">Março</option>
+                                <option value="4">Abril</option>
+                                <option value="5">Maio</option>
+                                <option value="6">Junho</option>
+                                <option value="7">Julho</option>
+                                <option value="8">Agosto</option>
+                                <option value="9">Setembro</option>
+                                <option value="10">Outubro</option>
+                                <option value="11">Novembro</option>
+                                <option value="12">Dezembro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="ano" class="form-label">Ano</label>
+                            <input type="number" name="ano" id="ano" class="form-control"
+                                   value="{{ current_year }}" min="2020" max="2030" required>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            📊 Gerar Relatório
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Relatório por Banco -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">🏦 Relatório por Banco</h5>
+            </div>
+            <div class="card-body">
+                <p>Análise detalhada por instituição bancária.</p>
+                <div class="list-group">
+                    {% for banco in bancos %}
+                    <a href="{% url 'financeiro:detalhe_banco' banco.id %}"
+                       class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ banco.nome }}</h6>
+                            <span class="badge bg-{{ banco.status_info.classe }} rounded-pill">
+                                R$ {{ banco.resultado_final|floatformat:2 }}
+                            </span>
+                        </div>
+                        <small class="text-muted">
+                            Entradas: R$ {{ banco.total_entradas|floatformat:2 }} |
+                            Despesas: R$ {{ banco.total_despesas|floatformat:2 }}
+                        </small>
+                    </a>
+                    {% empty %}
+                    <div class="text-center text-muted py-3">
+                        Nenhum banco cadastrado.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estatísticas Rápidas -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="card-title mb-0">📈 Estatísticas Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h4 class="text-success">R$ {{ total_receitas|floatformat:2 }}</h4>
+                            <p class="mb-0">Total de Receitas</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h4 class="text-danger">R$ {{ total_despesas|floatformat:2 }}</h4>
+                            <p class="mb-0">Total de Despesas</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h4 class="text-primary">R$ {{ saldo_geral|floatformat:2 }}</h4>
+                            <p class="mb-0">Saldo Geral</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h4>{{ total_lancamentos }}</h4>
+                            <p class="mb-0">Total de Lançamentos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Definir mês e ano atual
+    const now = new Date();
+    document.getElementById('mes').value = now.getMonth() + 1;
+    document.getElementById('ano').value = now.getFullYear();
+});
+</script>
+{% endblock %}

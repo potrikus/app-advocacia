@@ -1,0 +1,31 @@
+{% extends 'financeiro/base_financeiro.html' %}
+
+{% block financeiro_content %}
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">📊 Dashboard Financeiro</h1>
+        <div>
+            <a href="{% url 'financeiro:novo_lancamento' %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Novo Lançamento
+            </a>
+            <a href="{% url 'financeiro:relatorios' %}" class="btn btn-primary">
+                <i class="fas fa-chart-bar"></i> Relatórios
+            </a>
+        </div>
+    </div>
+
+    <!-- Seu conteúdo do dashboard aqui -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Resumo Financeiro</h5>
+                </div>
+                <div class="card-body">
+                    <p>Conteúdo do dashboard financeiro...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

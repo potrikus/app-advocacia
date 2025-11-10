@@ -1,0 +1,79 @@
+{% extends 'base.html' %}  <!-- Use SEU base.html -->
+{% load static %}
+
+{% block title %}Agenda - S&T Soares & Tricheis{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-calendar-week"></i> Agenda de Compromissos</h1>
+        <a href="{% url 'agenda:novo' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Novo Compromisso
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <select name="filtro" class="form-select">
+                        <option value="todos">Todos os Compromissos</option>
+                        <option value="pendentes">Pendentes</option>
+                        <option value="concluidos">Concluídos</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <button type="submit" class="btn btn-outline-dark w-100">Filtrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Compromissos -->
+    {% if compromissos %}
+        <div class="list-group">
+            {% for compromisso in compromissos %}
+            <div class="list-group-item {% if compromisso.concluido %}list-group-item-light{% endif %}">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">
+                        {% if compromisso.concluido %}
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                        {% else %}
+                            <i class="bi bi-clock text-warning"></i>
+                        {% endif %}
+                        {{ compromisso.descricao }}
+                    </h5>
+                    <small>{{ compromisso.data_hora|date:"d/m/Y H:i" }}</small>
+                </div>
+                <p class="mb-1">
+                    {% if compromisso.cliente %}
+                        <span class="badge bg-dark">Cliente: {{ compromisso.cliente }}</span>
+                    {% endif %}
+                    {% if compromisso.processo %}
+                        <span class="badge bg-secondary">Processo: {{ compromisso.processo }}</span>
+                    {% endif %}
+                    {% if compromisso.local %}
+                        <span class="badge bg-primary">{{ compromisso.local }}</span>
+                    {% endif %}
+                </p>
+                <div class="btn-group btn-group-sm mt-2">
+                    <a href="{% url 'agenda:editar' compromisso.pk %}" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    <a href="{% url 'agenda:excluir' compromisso.pk %}" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash"></i> Excluir
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-calendar-x display-1 text-muted"></i>
+            <h3 class="text-muted mt-3">Nenhum compromisso agendado</h3>
+            <p class="text-muted">Clique em "Novo Compromisso" para adicionar um compromisso à agenda.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

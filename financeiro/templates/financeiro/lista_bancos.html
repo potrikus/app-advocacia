@@ -1,0 +1,105 @@
+{% extends 'financeiro/base_financeiro.html' %}
+
+{% block financeiro_content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">🏦 Bancos</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="/admin/financeiro/banco/add/" class="btn btn-success">
+            ➕ Novo Banco
+        </a>
+    </div>
+</div>
+
+<!-- Resumo Geral -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h5>💰 Total Entradas</h5>
+                <h3>R$ {{ total_entradas_geral|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h5>💸 Total Despesas</h5>
+                <h3>R$ {{ total_despesas_geral|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card {% if resultado_geral > 0 %}bg-success{% else %}bg-warning{% endif %} text-white">
+            <div class="card-body text-center">
+                <h5>⚖️ Resultado Geral</h5>
+                <h3>R$ {{ resultado_geral|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Bancos -->
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Banco</th>
+                        <th>Responsável</th>
+                        <th>Entradas</th>
+                        <th>Despesas</th>
+                        <th>Saldo</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for banco in bancos %}
+                    <tr>
+                        <td>
+                            <strong>{{ banco.nome }}</strong>
+                            <br>
+                            <small class="text-muted">{{ banco.socios.count }} sócio(s)</small>
+                        </td>
+                        <td>{{ banco.socio_responsavel|default:"-" }}</td>
+                        <td class="text-success">
+                            <strong>R$ {{ banco.total_entradas|floatformat:2 }}</strong>
+                        </td>
+                        <td class="text-danger">
+                            <strong>R$ {{ banco.total_despesas|floatformat:2 }}</strong>
+                        </td>
+                        <td class="{% if banco.resultado_final > 0 %}text-success{% elif banco.resultado_final < 0 %}text-danger{% endif %}">
+                            <strong>R$ {{ banco.resultado_final|floatformat:2 }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ banco.status_info.classe }}">
+                                {{ banco.status_info.texto }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'financeiro:detalhe_banco' banco.id %}"
+                                   class="btn btn-outline-primary">Detalhes</a>
+                                <a href="/admin/financeiro/banco/{{ banco.id }}/change/"
+                                   class="btn btn-outline-secondary">Editar</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Nenhum banco cadastrado.
+                            <br>
+                            <a href="/admin/financeiro/banco/add/" class="btn btn-success mt-2">
+                                ➕ Cadastrar Primeiro Banco
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
