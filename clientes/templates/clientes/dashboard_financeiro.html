@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Financeiro - S&T Soares & Tricheis ADVOGADOS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-dark mb-2">
+                        <i class="bi bi-graph-up me-3"></i>Dashboard Financeiro
+                    </h1>
+                    <p class="text-muted">Visão geral das finanças dos clientes</p>
+                </div>
+                <a href="{% url 'clientes:lista_clientes' %}" class="btn btn-dark">
+                    <i class="bi bi-people me-2"></i> Ver Todos os Clientes
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cards de Métricas Principais -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-cash-coin display-6 mb-3"></i>
+                    <h3>R$ {{ total_devendo|default:0 }}</h3>
+                    <p class="mb-0">Total a Receber</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm bg-danger text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-exclamation-triangle display-6 mb-3"></i>
+                    <h3>{{ clientes_com_atraso.count }}</h3>
+                    <p class="mb-0">Clientes com Atraso</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm bg-warning text-dark">
+                <div class="card-body text-center">
+                    <i class="bi bi-receipt display-6 mb-3"></i>
+                    <h3>{{ total_parcelas_pendentes|default:0 }}</h3>
+                    <p class="mb-0">Parcelas Pendentes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-check-circle display-6 mb-3"></i>
+                    <h3>{{ total_parcelas_pagas|default:0 }}</h3>
+                    <p class="mb-0">Parcelas Pagas</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Clientes com Atraso -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-lg h-100">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Clientes com Parcelas Atrasadas
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if clientes_com_atraso %}
+                    <div class="list-group list-group-flush">
+                        {% for cliente in clientes_com_atraso %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ cliente.nome }}</h6>
+                                    <small class="text-muted">
+                                        {{ cliente.parcelas_atrasadas.count }} parcela(s) atrasada(s)
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="fw-bold text-danger">R$ {{ cliente.valor_devendo }}</span>
+                                    <br>
+                                    <a href="{% url 'clientes:lista_parcelas' cliente.pk %}" class="btn btn-sm btn-outline-danger mt-1">
+                                        Ver Parcelas
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-check-circle display-1 text-success mb-3"></i>
+                        <h5 class="text-success">Nenhum cliente com atraso!</h5>
+                        <p class="text-muted">Todos os clientes estão em dia com os pagamentos.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Próximos Vencimentos -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-lg h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="bi bi-calendar-week me-2"></i>Próximos Vencimentos (7 dias)
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if proximas_parcelas %}
+                    <div class="list-group list-group-flush">
+                        {% for parcela in proximas_parcelas %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ parcela.cliente.nome }}</h6>
+                                    <small class="text-muted">
+                                        Parcela #{{ parcela.numero_parcela }} •
+                                        Vence em {{ parcela.data_vencimento|date:"d/m/Y" }}
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="fw-bold text-dark">R$ {{ parcela.valor }}</span>
+                                    <br>
+                                    <a href="{% url 'clientes:lista_parcelas' parcela.cliente.pk %}" class="btn btn-sm btn-outline-warning mt-1">
+                                        Detalhes
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-calendar-check display-1 text-muted mb-3"></i>
+                        <h5 class="text-muted">Nenhum vencimento próximo</h5>
+                        <p class="text-muted">Não há parcelas vencendo nos próximos 7 dias.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificações Recentes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-bell me-2"></i>Notificações Recentes
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if notificacoes_recentes %}
+                    <div class="list-group list-group-flush">
+                        {% for notificacao in notificacoes_recentes %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">{{ notificacao.titulo }}</h6>
+                                    <p class="mb-1 text-muted">{{ notificacao.mensagem }}</p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i>
+                                        {{ notificacao.data_notificacao|date:"d/m/Y H:i" }} •
+                                        {{ notificacao.cliente.nome }}
+                                    </small>
+                                </div>
+                                <span class="badge
+                                    {% if notificacao.tipo == 'atraso' %}bg-danger
+                                    {% elif notificacao.tipo == 'vencimento_proximo' %}bg-warning text-dark
+                                    {% else %}bg-primary{% endif %}">
+                                    {{ notificacao.get_tipo_display }}
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-bell-slash display-1 text-muted mb-3"></i>
+                        <h5 class="text-muted">Nenhuma notificação recente</h5>
+                        <p class="text-muted">Não há notificações não lidas no momento.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 10px;
+}
+
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+    padding: 1rem;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+.badge {
+    font-size: 0.7rem;
+}
+</style>
+{% endblock %}

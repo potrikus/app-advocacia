@@ -36,27 +36,27 @@
         <div class="col-md-3 mb-3">
             <div class="card border-0 shadow-sm">
                 <div class="card-body text-center">
-                    <i class="bi bi-folder display-6 text-success mb-3"></i>
-                    <h3 class="text-dark">0</h3>
-                    <p class="text-muted mb-0">Processos</p>
+                    <i class="bi bi-cash-coin display-6 text-danger mb-3"></i>
+                    <h3 class="text-dark">R$ {{ total_devendo|default:0 }}</h3>
+                    <p class="text-muted mb-0">Total Devendo</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3 mb-3">
             <div class="card border-0 shadow-sm">
                 <div class="card-body text-center">
-                    <i class="bi bi-clock display-6 text-warning mb-3"></i>
-                    <h3 class="text-dark">0</h3>
-                    <p class="text-muted mb-0">Em Andamento</p>
+                    <i class="bi bi-exclamation-triangle display-6 text-warning mb-3"></i>
+                    <h3 class="text-dark">{{ clientes_com_atraso|length }}</h3>
+                    <p class="text-muted mb-0">Com Atraso</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3 mb-3">
             <div class="card border-0 shadow-sm">
                 <div class="card-body text-center">
-                    <i class="bi bi-check-circle display-6 text-info mb-3"></i>
-                    <h3 class="text-dark">0</h3>
-                    <p class="text-muted mb-0">Finalizados</p>
+                    <i class="bi bi-check-circle display-6 text-success mb-3"></i>
+                    <h3 class="text-dark">{{ clientes_em_dia|length }}</h3>
+                    <p class="text-muted mb-0">Em Dia</p>
                 </div>
             </div>
         </div>
@@ -72,9 +72,9 @@
                         <tr>
                             <th>Cliente</th>
                             <th>Contato</th>
-                            <th>Localização</th>
-                            <th>Documento</th>
-                            <th>Cadastro</th>
+                            <th>Valor Devendo</th>
+                            <th>Status</th>
+                            <th>Pagamento</th>
                             <th class="text-center">Ações</th>
                         </tr>
                     </thead>
@@ -101,23 +101,35 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {% if cliente.cidade %}
-                                    <i class="bi bi-geo-alt text-primary me-1"></i>
-                                    {{ cliente.cidade }}{% if cliente.estado %}/{{ cliente.estado }}{% endif %}
+                                <span class="fw-bold {% if cliente.valor_devendo > 0 %}text-danger{% else %}text-success{% endif %}">
+                                    R$ {{ cliente.valor_devendo }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if cliente.parcelas_atrasadas.count > 0 %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>
+                                        {{ cliente.parcelas_atrasadas.count }} atrasada(s)
+                                    </span>
                                 {% else %}
-                                    <span class="text-muted">Não informado</span>
+                                    <span class="badge bg-success">Em dia</span>
                                 {% endif %}
                             </td>
                             <td>
-                                <span class="badge bg-light text-dark">{{ cliente.cpf_cnpj|default:"Não informado" }}</span>
-                            </td>
-                            <td>
-                                <small class="text-muted">{{ cliente.data_cadastro|date:"d/m/Y" }}</small>
+                                <small class="text-muted">
+                                    {{ cliente.get_forma_pagamento_display }}
+                                    {% if cliente.forma_pagamento == 'parcelado' %}
+                                        ({{ cliente.numero_parcelas }}x)
+                                    {% endif %}
+                                </small>
                             </td>
                             <td>
                                 <div class="d-flex justify-content-center gap-2">
                                     <a href="{% url 'clientes:detalhes_cliente' cliente.pk %}" class="btn btn-sm btn-outline-primary" title="Detalhes">
                                         <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'clientes:lista_parcelas' cliente.pk %}" class="btn btn-sm btn-outline-info" title="Parcelas">
+                                        <i class="bi bi-receipt"></i>
                                     </a>
                                     <a href="{% url 'clientes:editar_cliente' cliente.pk %}" class="btn btn-sm btn-outline-warning" title="Editar">
                                         <i class="bi bi-pencil"></i>

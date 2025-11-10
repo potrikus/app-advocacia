@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirmar Pagamento - S&T Soares & Tricheis ADVOGADOS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center fade-in">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-success text-white py-4">
+                    <h2 class="card-title mb-0 text-center">
+                        <i class="bi bi-check-circle me-2"></i> Confirmar Pagamento
+                    </h2>
+                </div>
+                <div class="card-body p-5 text-center">
+                    <i class="bi bi-cash-coin display-1 text-success mb-4"></i>
+                    <h3 class="text-success mb-3">Confirmar Pagamento da Parcela</h3>
+
+                    <div class="card bg-light border-0 mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">Detalhes da Parcela</h5>
+                            <div class="row text-start">
+                                <div class="col-md-6">
+                                    <strong>Cliente:</strong><br>
+                                    <span class="text-primary">{{ parcela.cliente.nome }}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Parcela:</strong><br>
+                                    <span class="text-dark">#{{ parcela.numero_parcela }}</span>
+                                </div>
+                            </div>
+                            <div class="row text-start mt-2">
+                                <div class="col-md-6">
+                                    <strong>Valor:</strong><br>
+                                    <span class="fw-bold text-success">R$ {{ parcela.valor }}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Vencimento:</strong><br>
+                                    <span class="text-dark">{{ parcela.data_vencimento|date:"d/m/Y" }}</span>
+                                </div>
+                            </div>
+                            {% if parcela.status == 'atrasada' %}
+                            <div class="alert alert-warning mt-3 mb-0">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Esta parcela está <strong>atrasada</strong> desde {{ parcela.data_vencimento|date:"d/m/Y" }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Informação:</strong> Esta ação irá marcar a parcela como paga e atualizar o saldo do cliente.
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex gap-3 justify-content-center">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle me-2"></i> Sim, Confirmar Pagamento
+                            </button>
+                            <a href="{% url 'clientes:lista_parcelas' parcela.cliente.pk %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle me-2"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

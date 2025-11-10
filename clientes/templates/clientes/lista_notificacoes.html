@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notificações - {{ cliente.nome }} - S&T Soares & Tricheis ADVOGADOS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row fade-in">
+        <div class="col-lg-10 mx-auto">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-6 fw-bold text-dark mb-2">
+                        <i class="bi bi-bell me-3"></i>Notificações - {{ cliente.nome }}
+                    </h1>
+                    <p class="text-muted">Alertas e notificações do cliente</p>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'clientes:detalhes_cliente' cliente.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cards de Resumo -->
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm bg-primary text-white">
+                        <div class="card-body text-center">
+                            <i class="bi bi-bell display-6 mb-3"></i>
+                            <h4>{{ notificacoes.count }}</h4>
+                            <p class="mb-0">Total de Notificações</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm bg-warning text-dark">
+                        <div class="card-body text-center">
+                            <i class="bi bi-bell-fill display-6 mb-3"></i>
+                            <h4>{{ notificacoes_nao_lidas.count }}</h4>
+                            <p class="mb-0">Não Lidas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm bg-success text-white">
+                        <div class="card-body text-center">
+                            <i class="bi bi-check-circle display-6 mb-3"></i>
+                            <h4>{{ notificacoes_lidas.count }}</h4>
+                            <p class="mb-0">Lidas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Notificações -->
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-0">
+                    {% if notificacoes %}
+                    <div class="list-group list-group-flush">
+                        {% for notificacao in notificacoes %}
+                        <div class="list-group-item {% if not notificacao.lida %}bg-light{% endif %}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <h6 class="mb-0 me-3 {% if not notificacao.lida %}fw-bold{% endif %}">
+                                            {{ notificacao.titulo }}
+                                        </h6>
+                                        <span class="badge
+                                            {% if notificacao.tipo == 'atraso' %}bg-danger
+                                            {% elif notificacao.tipo == 'vencimento_proximo' %}bg-warning text-dark
+                                            {% else %}bg-info{% endif %}">
+                                            {{ notificacao.get_tipo_display }}
+                                        </span>
+                                    </div>
+                                    <p class="mb-2 text-muted">{{ notificacao.mensagem }}</p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i>
+                                        {{ notificacao.data_notificacao|date:"d/m/Y H:i" }}
+                                        {% if notificacao.parcela %}
+                                        • Parcela #{{ notificacao.parcela.numero_parcela }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="ms-3">
+                                    {% if not notificacao.lida %}
+                                    <form method="post" action="{% url 'clientes:marcar_notificacao_lida' notificacao.pk %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Marcar como lida">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-lg me-1"></i>Lida
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-bell-slash display-1 text-muted mb-3"></i>
+                        <h3 class="text-muted">Nenhuma notificação</h3>
+                        <p class="text-muted">Não há notificações para este cliente.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Ações em Lote -->
+            {% if notificacoes_nao_lidas %}
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Marcar todas como lidas</h6>
+                            <p class="text-muted mb-0">Tem {{ notificacoes_nao_lidas.count }} notificação(ões) não lida(s)</p>
+                        </div>
+                        <form method="post" action="{% url 'clientes:lista_notificacoes' cliente.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-all me-2"></i>Marcar Todas como Lidas
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.list-group-item {
+    padding: 1.5rem;
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+.badge {
+    font-size: 0.7rem;
+}
+</style>
+{% endblock %}

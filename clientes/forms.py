@@ -1,5 +1,5 @@
 from django import forms
-from .models import Cliente
+from .models import Cliente, Parcela
 
 class ClienteForm(forms.ModelForm):
     class Meta:
@@ -50,5 +50,38 @@ class ClienteForm(forms.ModelForm):
                 'class': 'form-control',
                 'rows': 4,
                 'placeholder': 'Observações importantes sobre o cliente...'
+            }),
+            # Novos campos financeiros
+            'valor_devendo': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': '0,00',
+                'step': '0.01'
+            }),
+            'forma_pagamento': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+            'numero_parcelas': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '1'
+            }),
+        }
+
+class ParcelaForm(forms.ModelForm):
+    class Meta:
+        model = Parcela
+        fields = ['numero_parcela', 'valor', 'data_vencimento']
+        widgets = {
+            'numero_parcela': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '1'
+            }),
+            'valor': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': '0,00',
+                'step': '0.01'
+            }),
+            'data_vencimento': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date'
             }),
         }

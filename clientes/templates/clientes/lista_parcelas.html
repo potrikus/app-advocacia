@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Parcelas - {{ cliente.nome }} - S&T Soares & Tricheis ADVOGADOS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row fade-in">
+        <div class="col-lg-10 mx-auto">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-6 fw-bold text-dark mb-2">
+                        <i class="bi bi-receipt me-3"></i>Parcelas - {{ cliente.nome }}
+                    </h1>
+                    <p class="text-muted">Gestão de parcelas do cliente</p>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'clientes:criar_parcela' cliente.pk %}" class="btn btn-success">
+                        <i class="bi bi-plus-circle me-1"></i> Nova Parcela
+                    </a>
+                    <a href="{% url 'clientes:detalhes_cliente' cliente.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cards de Resumo -->
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm bg-primary text-white">
+                        <div class="card-body text-center">
+                            <i class="bi bi-receipt display-6 mb-3"></i>
+                            <h4>{{ parcelas.count }}</h4>
+                            <p class="mb-0">Total de Parcelas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm bg-danger text-white">
+                        <div class="card-body text-center">
+                            <i class="bi bi-exclamation-triangle display-6 mb-3"></i>
+                            <h4>{{ parcelas_atrasadas }}</h4>
+                            <p class="mb-0">Parcelas Atrasadas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm bg-success text-white">
+                        <div class="card-body text-center">
+                            <i class="bi bi-cash-coin display-6 mb-3"></i>
+                            <h4>R$ {{ total_pendente }}</h4>
+                            <p class="mb-0">Total Pendente</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela de Parcelas -->
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-0">
+                    {% if parcelas %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Valor</th>
+                                    <th>Vencimento</th>
+                                    <th>Status</th>
+                                    <th>Pagamento</th>
+                                    <th class="text-center">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for parcela in parcelas %}
+                                <tr class="{% if parcela.status == 'atrasada' %}table-danger{% elif parcela.status == 'paga' %}table-success{% endif %}">
+                                    <td>
+                                        <strong>#{{ parcela.numero_parcela }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold">R$ {{ parcela.valor }}</span>
+                                    </td>
+                                    <td>
+                                        {{ parcela.data_vencimento|date:"d/m/Y" }}
+                                        {% if parcela.data_vencimento < today %}
+                                        <br><small class="text-danger">Vencida</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if parcela.status == 'paga' %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>Paga
+                                        </span>
+                                        {% elif parcela.status == 'atrasada' %}
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-exclamation-triangle me-1"></i>Atrasada
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-clock me-1"></i>Pendente
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if parcela.data_pagamento %}
+                                        <small class="text-muted">
+                                            Pago em: {{ parcela.data_pagamento|date:"d/m/Y" }}
+                                        </small>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-2">
+                                            {% if parcela.status != 'paga' %}
+                                            <form method="post" action="{% url 'clientes:pagar_parcela' parcela.pk %}" style="display: inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-success" title="Marcar como Paga">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-receipt display-1 text-muted mb-3"></i>
+                        <h3 class="text-muted">Nenhuma parcela cadastrada</h3>
+                        <p class="text-muted mb-4">Comece criando a primeira parcela</p>
+                        <a href="{% url 'clientes:criar_parcela' cliente.pk %}" class="btn btn-success btn-lg">
+                            <i class="bi bi-plus-circle me-2"></i>Criar Primeira Parcela
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.table td {
+    vertical-align: middle;
+    padding: 1rem;
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 0.5em 0.75em;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+}
+</style>
+{% endblock %}

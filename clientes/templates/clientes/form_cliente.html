@@ -5,87 +5,169 @@
 
 {% block content %}
 <div class="container py-5">
-    <div class="row justify-content-center">
+    <div class="row justify-content-center fade-in">
         <div class="col-lg-8">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-6 fw-bold text-dark mb-2">
+                    <i class="bi bi-person-plus me-3"></i>{{ titulo }}
+                </h1>
+                <p class="text-muted">Preencha os dados do cliente abaixo</p>
+            </div>
+
+            <!-- Formulário -->
             <div class="card border-0 shadow-lg">
-                <div class="card-header bg-black text-white py-4">
-                    <h2 class="card-title mb-0 text-center">
-                        <i class="bi bi-person-plus me-2"></i>{{ titulo }}
-                    </h2>
-                </div>
-                <div class="card-body p-5">
+                <div class="card-body p-4">
                     <form method="post" novalidate>
                         {% csrf_token %}
 
-                        <!-- Nome -->
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Nome Completo *</label>
-                            {{ form.nome }}
-                            {% if form.nome.errors %}
-                                <div class="text-danger small mt-1">{{ form.nome.errors }}</div>
-                            {% endif %}
-                        </div>
+                        <!-- Abas -->
+                        <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="dados-tab" data-bs-toggle="tab" data-bs-target="#dados" type="button" role="tab">
+                                    <i class="bi bi-person me-1"></i>Dados Pessoais
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="financeiro-tab" data-bs-toggle="tab" data-bs-target="#financeiro" type="button" role="tab">
+                                    <i class="bi bi-cash-coin me-1"></i>Informações Financeiras
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="endereco-tab" data-bs-toggle="tab" data-bs-target="#endereco" type="button" role="tab">
+                                    <i class="bi bi-geo-alt me-1"></i>Endereço
+                                </button>
+                            </li>
+                        </ul>
 
-                        <div class="row">
-                            <!-- CPF/CNPJ -->
-                            <div class="col-md-6 mb-4">
-                                <label class="form-label fw-bold">CPF/CNPJ</label>
-                                {{ form.cpf_cnpj }}
+                        <div class="tab-content" id="myTabContent">
+                            <!-- Dados Pessoais -->
+                            <div class="tab-pane fade show active" id="dados" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-12 mb-3">
+                                        <label for="{{ form.nome.id_for_label }}" class="form-label">Nome Completo *</label>
+                                        {{ form.nome }}
+                                        {% if form.nome.errors %}
+                                        <div class="text-danger small">{{ form.nome.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.cpf_cnpj.id_for_label }}" class="form-label">CPF/CNPJ</label>
+                                        {{ form.cpf_cnpj }}
+                                        {% if form.cpf_cnpj.errors %}
+                                        <div class="text-danger small">{{ form.cpf_cnpj.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.telefone.id_for_label }}" class="form-label">Telefone</label>
+                                        {{ form.telefone }}
+                                        {% if form.telefone.errors %}
+                                        <div class="text-danger small">{{ form.telefone.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 mb-3">
+                                        <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                                        {{ form.email }}
+                                        {% if form.email.errors %}
+                                        <div class="text-danger small">{{ form.email.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
                             </div>
 
-                            <!-- Telefone -->
-                            <div class="col-md-6 mb-4">
-                                <label class="form-label fw-bold">Telefone</label>
-                                {{ form.telefone }}
+                            <!-- Informações Financeiras -->
+                            <div class="tab-pane fade" id="financeiro" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.valor_devendo.id_for_label }}" class="form-label">Valor Devendo</label>
+                                        {{ form.valor_devendo }}
+                                        {% if form.valor_devendo.errors %}
+                                        <div class="text-danger small">{{ form.valor_devendo.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.forma_pagamento.id_for_label }}" class="form-label">Forma de Pagamento</label>
+                                        {{ form.forma_pagamento }}
+                                        {% if form.forma_pagamento.errors %}
+                                        <div class="text-danger small">{{ form.forma_pagamento.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.numero_parcelas.id_for_label }}" class="form-label">Número de Parcelas</label>
+                                        {{ form.numero_parcelas }}
+                                        {% if form.numero_parcelas.errors %}
+                                        <div class="text-danger small">{{ form.numero_parcelas.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    <strong>Informação:</strong> O sistema irá calcular automaticamente as parcelas baseado nestas informações.
+                                </div>
                             </div>
-                        </div>
 
-                        <!-- Email -->
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Email</label>
-                            {{ form.email }}
-                        </div>
-
-                        <!-- Endereço -->
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Endereço</label>
-                            {{ form.endereco }}
-                        </div>
-
-                        <div class="row">
-                            <!-- Cidade -->
-                            <div class="col-md-6 mb-4">
-                                <label class="form-label fw-bold">Cidade</label>
-                                {{ form.cidade }}
-                            </div>
-
-                            <!-- Estado -->
-                            <div class="col-md-3 mb-4">
-                                <label class="form-label fw-bold">Estado</label>
-                                {{ form.estado }}
-                            </div>
-
-                            <!-- CEP -->
-                            <div class="col-md-3 mb-4">
-                                <label class="form-label fw-bold">CEP</label>
-                                {{ form.cep }}
+                            <!-- Endereço -->
+                            <div class="tab-pane fade" id="endereco" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-12 mb-3">
+                                        <label for="{{ form.endereco.id_for_label }}" class="form-label">Endereço Completo</label>
+                                        {{ form.endereco }}
+                                        {% if form.endereco.errors %}
+                                        <div class="text-danger small">{{ form.endereco.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.cidade.id_for_label }}" class="form-label">Cidade</label>
+                                        {{ form.cidade }}
+                                        {% if form.cidade.errors %}
+                                        <div class="text-danger small">{{ form.cidade.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="{{ form.estado.id_for_label }}" class="form-label">Estado</label>
+                                        {{ form.estado }}
+                                        {% if form.estado.errors %}
+                                        <div class="text-danger small">{{ form.estado.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="{{ form.cep.id_for_label }}" class="form-label">CEP</label>
+                                        {{ form.cep }}
+                                        {% if form.cep.errors %}
+                                        <div class="text-danger small">{{ form.cep.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
                         <!-- Observações -->
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Observações</label>
-                            {{ form.observacoes }}
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <label for="{{ form.observacoes.id_for_label }}" class="form-label">Observações</label>
+                                {{ form.observacoes }}
+                                {% if form.observacoes.errors %}
+                                <div class="text-danger small">{{ form.observacoes.errors }}</div>
+                                {% endif %}
+                            </div>
                         </div>
 
                         <!-- Botões -->
-                        <div class="d-flex gap-3 pt-3">
-                            <button type="submit" class="btn btn-primary flex-fill">
-                                <i class="bi bi-check-circle me-2"></i>Salvar Cliente
-                            </button>
-                            <a href="{% url 'clientes:lista_clientes' %}" class="btn btn-secondary flex-fill">
-                                <i class="bi bi-arrow-left me-2"></i>Voltar
+                        <div class="d-flex justify-content-between mt-5">
+                            <a href="{% url 'clientes:lista_clientes' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-2"></i> Cancelar
                             </a>
+                            <button type="submit" class="btn btn-dark">
+                                <i class="bi bi-check-circle me-2"></i> Salvar Cliente
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -95,33 +177,52 @@
 </div>
 
 <style>
+.nav-tabs .nav-link {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+    color: #000;
+    font-weight: 600;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
 .form-control {
-    border: 2px solid #dee2e6;
     border-radius: 8px;
-    padding: 12px 16px;
-    font-size: 1rem;
-    transition: all 0.3s ease;
+    border: 1px solid #dee2e6;
+    padding: 0.75rem;
 }
 
 .form-control:focus {
     border-color: #000;
-    box-shadow: 0 0 0 0.2rem rgba(0, 0, 0, 0.25);
-}
-
-.card {
-    border-radius: 15px;
-}
-
-.btn-primary {
-    background: #000;
-    border: none;
-    padding: 12px 24px;
-    font-weight: 600;
-}
-
-.btn-primary:hover {
-    background: #333;
-    transform: translateY(-2px);
+    box-shadow: 0 0 0 0.2rem rgba(0, 0, 0, 0.1);
 }
 </style>
+
+<script>
+// Atualizar visibilidade do número de parcelas baseado na forma de pagamento
+document.addEventListener('DOMContentLoaded', function() {
+    const formaPagamento = document.getElementById('{{ form.forma_pagamento.id_for_label }}');
+    const numeroParcelasGroup = document.getElementById('numero_parcelas_group');
+
+    function toggleParcelas() {
+        const parcelasField = document.getElementById('{{ form.numero_parcelas.id_for_label }}');
+        if (formaPagamento.value === 'avista') {
+            parcelasField.value = 1;
+            parcelasField.disabled = true;
+        } else {
+            parcelasField.disabled = false;
+        }
+    }
+
+    formaPagamento.addEventListener('change', toggleParcelas);
+    toggleParcelas(); // Executar na carga inicial
+});
+</script>
 {% endblock %}
